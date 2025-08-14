@@ -1,0 +1,204 @@
+# StudySpace Bot — Full Project Report
+
+---
+
+## 1. Title
+
+**StudySpace Bot: A MERN-Stack AI Chatbot with Incremental Summaries, Notes, Quizzes & Flashcards**
+
+---
+
+## 2. Executive Summary
+
+StudySpace Bot is a web application that blends an AI chat tutor with a live, evolving study notebook. As you chat with the bot, it automatically generates and updates a Notion-style document summarizing the conversation. You can add your own notes, track past versions, and instantly turn your study session into quizzes and flashcards. Built on the MERN stack (MongoDB, Express, React, Node.js), it runs entirely in the browser and on a Node server, with AI calls to an LLM hosted via cloud or local API.
+
+---
+
+## 3. Introduction & Motivation
+
+* **Problem:** Students use generic chatbots for study but lose conversation, context, and organized notes.
+* **Goal:** Create a dedicated student tool that “holds your hand” through learning, keeps a live summary, and offers active-recall tools (quizzes/flashcards).
+* **Why Now:** LLMs are powerful; combining them with a structured study workspace meets a real student need and makes for an impressive capstone.
+
+---
+
+## 4. Objectives
+
+1. **Interactive AI Tutor:** Enable a chat interface where students ask questions in English or Bengali.
+2. **Incremental Summaries:** Maintain a running summary that updates after each message without rewriting from scratch.
+3. **Notion-like Workspace:** Present a live document with AI summary + user notes side by side.
+4. **Version Control:** Save each summary version; allow roll-back and comparison.
+5. **Quiz & Flashcard Generation:** Offer one-click creation of quizzes and flashcards from the current summary.
+6. **Export:** Download notes, summaries, quizzes, and flashcards as PDF or Markdown.
+7. **MERN Implementation:** Build the entire app on MongoDB, Express.js, React, and Node.js.
+
+---
+
+## 5. Scope
+
+* **In Scope (v1):**
+
+  * Text chat UI
+  * Incremental summary logic
+  * Rich-text note editor
+  * Version history panel
+  * Quiz & flashcard modals
+  * User authentication
+  * PDF/Markdown export
+* **Out of Scope (v1):**
+
+  * Voice interaction
+  * Image/video generation
+  * Real-time collaborative editing
+  * Analytics dashboard
+
+---
+
+## 6. Related Works
+
+1. **Incremental Summarization with Structured Representations** — Shows how to update a summary with new dialogue chunks.
+2. **Context-Aware Meeting Summaries** — Uses sliding-window or summary+new-text prompts to keep summaries current.
+3. **Survey on Dialogue Summarization** — Best practices for summarizing multi-turn conversations.
+4. **Meeting Summaries with Small LLMs** — Demonstrates that 7B-parameter open models can handle summarization well.
+5. **AI Chatbots in Education (Systematic Review)** — Validates that chatbots improve student engagement and personalized learning.
+
+---
+
+## 7. Methodology
+
+### 7.1 Architecture Overview
+
+[ React Frontend ]  <—HTTP—>  [ Express/Node API ]  <—LLM API / Local LLM—>  [ AI Model ]
+       │                                    │
+       │                                    └—> [ MongoDB Database ]
+       └— UI components for chat, notes, quizzes
+
+
+### 7.2 Key Modules & Steps
+
+1. **Chat Module**
+
+   * Frontend: React chat component
+   * Backend: POST /api/chat → forwards to LLM API → returns AI reply
+
+2. **Incremental Summarization**
+
+   * Store currentSummary in MongoDB
+   * On each new message, call /api/updateSummary with:
+
+     
+prompt = "Current summary: [currentSummary]. New message: [text]. Update the summary, adding only new points."
+
+   * Save new summary as versioned document
+
+3. **Notion-Style Workspace**
+
+   * Use a rich-text editor (TipTap or Slate.js) in React
+   * Load AI summary and user notes side by side
+   * Auto-save edits via API
+
+4. **Version Control**
+
+   * MongoDB summaries collection holds { chatId, version, text, timestamp }
+   * Frontend dropdown to select any version
+
+5. **Quiz & Flashcard Generators**
+
+   * Endpoints: /api/quiz and /api/flashcards
+   * Prompts like “Generate 5 MCQs from this summary.”
+   * Return JSON to render in modals
+
+6. **Export Functionality**
+
+   * Convert rich text + summary to Markdown using turndown
+   * Use jsPDF or html2pdf for PDF download
+
+7. **Authentication & User Management**
+
+   * JWT-based auth with Express middleware
+   * React context to store user session
+
+---
+
+## 8. Technology Stack
+
+| Layer            | Technology                                   |
+| ---------------- | -------------------------------------------- |
+| Database         | MongoDB Atlas (free tier)                    |
+| Server           | Node.js, Express.js                          |
+| Frontend         | React.js, React Router, Tailwind CSS         |
+| Rich-Text Editor | TipTap or Slate.js                           |
+| AI Integration   | OpenAI GPT-3.5/4 API or local LLM via Ollama |
+| Auth             | JWT + bcrypt (Express middleware)            |
+| PDF Export       | html2pdf or jsPDF                            |
+| Versioning       | MongoDB collections + timestamps             |
+
+---
+
+## 9. UI Outline
+
+1. **Dashboard**
+
+   * Start New Chat | View Past Sessions | Settings
+2. **Chat Page**
+
+   * Left: Session list
+   * Center: Chat thread + input
+   * Right: Live Summary + Notes editor + Version picker
+3. **Quiz/Flashcard Page (Modal)**
+
+   * Generate & display questions/cards
+4. **Journal Page**
+
+   * List all sessions, click to view full notes & exports
+5. **Settings**
+
+   * Dark/Light theme, language toggle, account info
+
+---
+
+## 10. Database Schema (Simplified)
+
+* **Users**: { _id, email, passwordHash, createdAt }
+* **Sessions**: { _id, userId, title, createdAt }
+* **Messages**: { _id, sessionId, role, text, timestamp }
+* **Summaries**: { _id, sessionId, version, text, timestamp }
+* **Notes**: { _id, sessionId, content, author, timestamp }
+* **Quizzes**: { _id, sessionId, questions: [...], timestamp }
+* **Flashcards**: { _id, sessionId, cards: [...], timestamp }
+
+---
+
+## 11. Team Roles & Division
+
+* **Developer A (Frontend)**
+
+  * React components, routing, UI design, rich-text editor, export features
+* **Developer B (Backend & AI)**
+
+  * Express routes, MongoDB models, AI prompts, summarization logic, auth
+
+---
+
+## 12. Development Timeline (12 Weeks)
+
+| Weeks | Tasks                                         |
+| ----- | --------------------------------------------- |
+| 1–2   | Setup MERN stack, auth, basic chat UI         |
+| 3–4   | Integrate LLM for chat & summarizer endpoints |
+| 5–6   | Build live summary panel + version control    |
+| 7–8   | Add rich-text notes editor + auto-save        |
+| 9     | Implement quiz & flashcard generators         |
+| 10    | Export to PDF/Markdown                        |
+| 11    | UI polish, responsive design, dark mode       |
+| 12    | Testing, bug fixes, final write-up            |
+
+---
+
+## 13. Expected Outcomes
+
+* A fully working MERN-stack web app students can use in their browser
+* AI-driven, incremental study summaries that evolve with each message
+* A unified workspace for AI summaries, personal notes, quizzes, and flashcards
+* Versioned notes + export features for revision and sharing
+* Positive user feedback on ease of revision and study efficiency
